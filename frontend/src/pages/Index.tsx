@@ -1,5 +1,13 @@
-import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import CamperCard from "@/components/CamperCard";
+
+interface User {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  username: string;
+}
 
 interface Camper {
   id: number;
@@ -8,21 +16,95 @@ interface Camper {
   emoji: string;
 }
 
-const initialCampers: Camper[] = [
-  { id: 1, name: "Maya Johnson", username: "VelociMaya", emoji: "🦕" },
-  { id: 2, name: "Liam Chen", username: "TriceraLiam", emoji: "🦖" },
-  { id: 3, name: "Sofia Ramirez", username: "StegoSofia", emoji: "🦴" },
-  { id: 4, name: "Noah Williams", username: "RexNoah", emoji: "🌋" },
-];
+// Map user IDs to emojis
+const emojiMap: Record<number, string> = {
+  1: "🦕",
+  2: "🦖",
+  3: "🦴",
+  4: "🌋",
+};
+
+const API_URL = "http://localhost:4000/api";
 
 const Index = () => {
-  const [campers, setCampers] = useState<Camper[]>(initialCampers);
+  const queryClient = useQueryClient();
+
+  // Fetch users from API
+  const { data: users, isLoading, error } = useQuery<User[]>({
+    queryKey: ["users"],
+    queryFn: async () => {
+      try {
+        const response = await fetch(`${API_URL}/users`);
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || `Failed to fetch users: ${response.status} ${response.statusText}`);
+        }
+        return response.json();
+      } catch (err) {
+        if (err instanceof TypeError && err.message.includes("fetch")) {
+          throw new Error("Cannot connect to backend. Make sure the backend is running on http://localhost:4000");
+        }
+        throw err;
+      }
+    },
+  });
+
+  // Mutation to update username
+  const updateUsernameMutation = useMutation({
+    mutationFn: async ({ id, username }: { id: number; username: string }) => {
+      const response = await fetch(`${API_URL}/users/${id}/username`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to update username");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      // Refetch users after successful update
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+  });
 
   const updateUsername = (id: number, newUsername: string) => {
-    setCampers((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, username: newUsername } : c))
-    );
+    updateUsernameMutation.mutate({ id, username: newUsername });
   };
+
+  // Convert users to campers format
+  const campers: Camper[] =
+    users?.map((user) => ({
+      id: user.id,
+      name: `${user.first_name} ${user.last_name}`,
+      username: user.username,
+      emoji: emojiMap[user.id] || "🦕",
+    })) || [];
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-muted-foreground">Loading campers...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div className="text-center">
+          <p className="text-destructive text-lg font-semibold mb-2">Error loading campers</p>
+          <p className="text-muted-foreground text-sm">{error.message}</p>
+          <p className="text-muted-foreground text-xs mt-4">
+            Check that the backend is running on http://localhost:4000
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
