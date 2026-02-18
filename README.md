@@ -1,73 +1,209 @@
-# Welcome to your Lovable project
+# Dino Camp Roster
 
-## Project info
+A full-stack web application for managing campers at Dino Camp. Users can view and edit their usernames and save changes to the database.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Features
 
-## How can I edit this code?
+- **User Management**: View and edit camper usernames
+- **Real-time Updates**: Changes are saved to a PostgreSQL database
+- **Modern UI**: Built with React, TypeScript, and Tailwind CSS
+- **RESTful API**: Express backend with proper endpoints
 
-There are several ways of editing your application.
+## Tech Stack
 
-**Use Lovable**
+### Frontend
+- **React 18** - UI framework
+- **TypeScript** - Type safety
+- **Vite** - Build tool and dev server
+- **Tailwind CSS** - Styling
+- **shadcn/ui** - UI component library (Radix UI)
+- **React Router** - Client-side routing
+- **TanStack React Query** - Server state management
+- **React Hook Form + Zod** - Form handling and validation
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+### Backend
+- **Node.js** - Runtime environment
+- **Express** - Web framework
+- **PostgreSQL** - Database
 
-Changes made via Lovable will be committed automatically to this repo.
+### Development Tools
+- **Vitest** - Testing framework
+- **ESLint** - Code linting
 
-**Use your preferred IDE**
+## Project Structure
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+```
+dino-camp-roster-frontend-only/
+├── frontend/          # React frontend application
+│   ├── src/
+│   │   ├── components/  # React components
+│   │   ├── pages/        # Page components
+│   │   ├── hooks/        # Custom React hooks
+│   │   └── lib/          # Utility functions
+│   ├── public/        # Static assets
+│   └── package.json   # Frontend dependencies
+├── backend/           # Express backend server
+│   ├── server.js     # Main server file
+│   ├── .env          # Environment variables (not in git)
+│   └── package.json  # Backend dependencies
+├── db/               # Database scripts
+│   ├── schema.sql    # Database schema
+│   └── seed.sql      # Seed data
+└── package.json      # Root package.json for running both servers
+```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Getting Started
 
-Follow these steps:
+### Prerequisites
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+- **Node.js** (v18 or higher)
+- **npm** or **bun**
+- **PostgreSQL** (running locally on port 5432)
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### Installation
 
-# Step 3: Install the necessary dependencies.
-npm i
+1. **Clone the repository**
+   ```bash
+   git clone <your-repo-url>
+   cd dino-camp-roster-frontend-only
+   ```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+2. **Install frontend dependencies**
+   ```bash
+   cd frontend
+   npm install
+   cd ..
+   ```
+
+3. **Install backend dependencies**
+   ```bash
+   cd backend
+   npm install
+   cd ..
+   ```
+
+4. **Set up the database**
+   
+   Create a PostgreSQL database:
+   ```bash
+   createdb dinoCamp
+   ```
+   
+   Run the schema and seed scripts:
+   ```bash
+   psql dinoCamp -f db/schema.sql
+   psql dinoCamp -f db/seed.sql
+   ```
+
+5. **Configure environment variables**
+   
+   Create a `backend/.env` file with your database credentials:
+   ```bash
+   # Make sure to change these values to match your local environment
+   SESSION_SECRET=my-super-secret-key-12345
+   
+   # Backend port
+   PORT=4000
+   
+   # Local Postgres config
+   RDS_PORT=5432
+   RDS_HOSTNAME=localhost
+   RDS_USERNAME=postgres
+   RDS_PASSWORD=admin123
+   RDS_DB_NAME=dinoCamp
+   
+   # Full Postgres connection string
+   DATABASE_URL=postgres://postgres:admin123@localhost:5432/dinoCamp
+   ```
+
+## Running the Application
+
+### Option 1: Run Both Servers Together (Recommended)
+
+From the root directory:
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+This will start both the backend (port 4000) and frontend (port 8080) servers simultaneously.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Option 2: Run Servers Separately
 
-**Use GitHub Codespaces**
+**Terminal 1 - Backend:**
+```bash
+cd backend
+npm run dev
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+**Terminal 2 - Frontend:**
+```bash
+cd frontend
+npm run dev
+```
 
-## What technologies are used for this project?
+### Access the Application
 
-This project is built with:
+- **Frontend**: http://localhost:8080
+- **Backend API**: http://localhost:4000
+- **Health Check**: http://localhost:4000/api/health
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Database
 
-## How can I deploy this project?
+### Schema
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+The `users` table includes:
+- `id` - Primary key (auto-increment)
+- `first_name` - User's first name
+- `last_name` - User's last name
+- `email` - Unique email address
+- `created_at` - Timestamp of account creation
 
-## Can I connect a custom domain to my Lovable project?
+### Seed Data
 
-Yes, you can!
+The seed script adds 4 sample campers:
+- Ava Raptor
+- Leo Triceratops
+- Mia Stego
+- Noah Rex
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Available Scripts
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+### Root Level
+- `npm run dev` - Start both frontend and backend servers
+- `npm run dev:frontend` - Start only the frontend server
+- `npm run dev:backend` - Start only the backend server
+
+### Frontend (`frontend/`)
+- `npm run dev` - Start Vite dev server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
+- `npm run lint` - Run ESLint
+- `npm test` - Run tests
+
+### Backend (`backend/`)
+- `npm run dev` - Start Express server
+- `npm start` - Start server in production mode
+
+## Development
+
+### Adding New Features
+
+1. **Frontend Changes**: Edit files in `frontend/src/`
+2. **Backend Changes**: Edit `backend/server.js` or add new route files
+3. **Database Changes**: Update `db/schema.sql` and run migrations
+
+### Testing
+
+Run frontend tests:
+```bash
+cd frontend
+npm test
+```
+
+## License
+
+This project is for educational purposes.
+
+## Contributors
+
+Created for Dino Camp roster management.
